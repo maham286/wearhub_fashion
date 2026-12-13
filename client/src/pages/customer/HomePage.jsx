@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { products } from "../../data/catalogData";
+import api from "../../api/axios";
+import { products as fallbackProducts } from "../../data/catalogData";
 import ProductCard from "../../components/common/ProductCard";
 
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -10,6 +12,34 @@ import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 
 function HomePage() {
+  const [newArrivals, setNewArrivals] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    api
+      .get("/products/index.php")
+      .then(({ data }) => {
+        if (!active) return;
+        const list = Array.isArray(data) ? data : data?.products || [];
+        const filtered = list.filter((p) => Boolean(p.isNew || p.is_new));
+        setNewArrivals(filtered.length > 0 ? filtered.slice(0, 8) : list.slice(0, 8));
+      })
+      .catch(() => {
+        if (!active) return;
+        const fallbackFiltered = (fallbackProducts || []).filter((p) => p.isNew);
+        setNewArrivals(fallbackFiltered);
+      })
+      .finally(() => {
+        if (active) setLoadingProducts(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const slides = [
     {
       badge: "FLAT 50% OFF • LIMITED DROP",
@@ -276,13 +306,15 @@ function HomePage() {
           <span>Explore the latest additions to our collection.</span>
         </div>
 
-        <div className="product-grid">
-
-          {products.filter(p => p.isNew).map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-
-        </div>
+        {loadingProducts ? (
+          <p style={{ textAlign: "center", padding: "24px 0" }}>Loading products...</p>
+        ) : (
+          <div className="product-grid">
+            {newArrivals.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
 
         <div className="center-button">
           <Link to="/shop" className="outline-btn">

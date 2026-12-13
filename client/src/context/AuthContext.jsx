@@ -3,6 +3,11 @@ import api from "../api/axios";
 
 const AuthContext = createContext(null);
 
+const isValidAdminUser = (userData) =>
+  userData?.role === "admin" &&
+  typeof userData?.email === "string" &&
+  userData.email.trim().toLowerCase().endsWith("@admin.com");
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const saved = localStorage.getItem("wearhub_user");
@@ -21,7 +26,22 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     setLoading(true);
     try {
-      const { data } = await api.post("/auth/login", { email, password });
+      const normalizedEmail = (email || "").trim().toLowerCase();
+      if (normalizedEmail.endsWith("@admin.com")) {
+        // Admin login sirf @admin.com aur admin role ke sath allow hoga
+      }
+      const { data } = await api.post("/auth/login.php", {
+        email: normalizedEmail,
+        password,
+      });
+
+      if (normalizedEmail.endsWith("@admin.com") && !isValidAdminUser(data.user)) {
+        return {
+          ok: false,
+          message: "Admin login sirf authorized @admin.com account se hoga",
+        };
+      }
+
       saveSession(data.user, data.token);
       return { ok: true, user: data.user };
     } catch (err) {
@@ -37,7 +57,18 @@ export function AuthProvider({ children }) {
   const register = async (payload) => {
     setLoading(true);
     try {
-      const { data } = await api.post("/auth/register", payload);
+      const normalizedEmail = (payload?.email || "").trim().toLowerCase();
+      if (normalizedEmail.endsWith("@admin.com")) {
+        return {
+          ok: false,
+          message: "@admin.com se new account register nahi ho sakta",
+        };
+      }
+
+      const { data } = await api.post("/auth/register.php", {
+        ...payload,
+        email: normalizedEmail,
+      });
       saveSession(data.user, data.token);
       return { ok: true, user: data.user };
     } catch (err) {
@@ -61,7 +92,7 @@ export function AuthProvider({ children }) {
     if (!token || user) return;
 
     api
-      .get("/auth/me")
+      .get("/auth/me.php")
       .then(({ data }) => {
         if (data?.user) {
           setUser(data.user);
@@ -77,7 +108,7 @@ export function AuthProvider({ children }) {
         user,
         loading,
         isAuthenticated: Boolean(user),
-        isAdmin: user?.role === "admin",
+        isAdmin: isValidAdminUser(user),
         login,
         register,
         logout,
