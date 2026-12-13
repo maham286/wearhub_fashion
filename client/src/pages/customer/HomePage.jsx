@@ -12,30 +12,144 @@ import "swiper/css/effect-fade";
 function HomePage() {
   const slides = [
     {
-      tag: "TRENDING NOW",
-      title: "MAIN CHARACTER ENERGY",
-      description: "Discover styles that make every moment special.",
-      image: "/images/hero-image-1.png"
+      badge: "FLAT 50% OFF • LIMITED DROP",
+      tag: "WEARHUB SIGNATURE EDIT • DROP 01",
+      title: "BOLD BY DESIGN.",
+      description: "Statement cuts, rich textures, and effortless daily essentials crafted to turn heads.",
+      image: "/images/hero-image-1.png",
+      ctaText: "SHOP NEW DROP →",
+      ctaLink: "/shop?tag=new",
+      exploreText: "VIEW SALE EDIT",
+      exploreLink: "/shop?sale=50"
     },
     {
+      badge: "NEW SEASON ARRIVALS",
       tag: "WOMEN COLLECTION",
-      title: "TIMELESS ELEGANCE",
-      description: "Traditional beauty with a modern touch.",
-      image: "/images/hero-image-2.png"
+      title: "EFFORTLESS GRACE.",
+      description: "Fluid silhouettes, delicate details, and modern fits made from day to evening.",
+      image: "/images/hero-image-2.png",
+      ctaText: "SHOP WOMEN →",
+      ctaLink: "/shop?category=Women",
+      exploreText: "EXPLORE WOMEN LOOKBOOK",
+      exploreLink: "/shop?category=Women&view=lookbook"
     },
     {
+      badge: "TRENDING ESSENTIALS",
       tag: "MEN COLLECTION",
-      title: "DEFINE YOUR STYLE",
-      description: "Discover fashion made for your personality.",
-      image: "/images/hero-image-3.png"
+      title: "SHARP & UNAPOLOGETIC.",
+      description: "Clean tailoring, textured fabrics, and everyday street staples built for confidence.",
+      image: "/images/hero-image-3.png",
+      ctaText: "SHOP MEN →",
+      ctaLink: "/shop?category=Men",
+      exploreText: "EXPLORE MEN EDIT",
+      exploreLink: "/shop?category=Men&view=edit"
     },
     {
+      badge: "PLAYFUL & COZY",
       tag: "KIDS COLLECTION",
-      title: "LITTLE STYLES, BIG MOMENTS",
-      description: "Beautiful styles for every little occasion.",
-      image: "/images/hero-image-4.png"
+      title: "BIG VIBES, LITTLE ICONS.",
+      description: "Soft breathable fabrics and vibrant styles made for non-stop play and comfort.",
+      image: "/images/hero-image-4.png",
+      ctaText: "SHOP KIDS →",
+      ctaLink: "/shop?category=Kids",
+      exploreText: "EXPLORE KIDS EDIT",
+      exploreLink: "/shop?category=Kids&view=edit"
     }
   ];
+
+  const heroSlideStyle = {
+    width: "100%",
+    height: "85vh",
+    minHeight: "520px",
+    maxHeight: "780px",
+    position: "relative",
+    overflow: "hidden"
+  };
+
+  const heroImageStyle = {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    objectPosition: "center",
+    display: "block"
+  };
+
+  const overlayStyle = {
+    position: "absolute",
+    inset: 0,
+    background: "linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.25))",
+    zIndex: 2,
+    pointerEvents: "none"
+  };
+
+  const contentStyle = {
+    position: "absolute",
+    left: "6%",
+    bottom: "12%",
+    maxWidth: "620px",
+    color: "#ffffff",
+    zIndex: 5
+  };
+
+  const badgeStyle = {
+    display: "inline-block",
+    padding: "5px 12px",
+    marginBottom: "10px",
+    backgroundColor: "#ffffff",
+    color: "#111111",
+    fontSize: "11px",
+    fontWeight: "700",
+    letterSpacing: "1.8px",
+    textTransform: "uppercase"
+  };
+
+  const titleStyle = {
+    color: "#ffffff",
+    margin: "6px 0 10px",
+    fontSize: "clamp(2rem, 4.5vw, 3.6rem)",
+    lineHeight: 1.08,
+    fontWeight: "700"
+  };
+
+  const descStyle = {
+    display: "block",
+    color: "#f3f4f6",
+    fontSize: "15px",
+    lineHeight: 1.5,
+    maxWidth: "500px"
+  };
+
+  const actionGroupStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+    flexWrap: "wrap",
+    marginTop: "16px"
+  };
+
+  const primaryCtaStyle = {
+    display: "inline-block",
+    padding: "11px 20px",
+    backgroundColor: "#ffffff",
+    color: "#111111",
+    textDecoration: "none",
+    fontSize: "12px",
+    fontWeight: "700",
+    letterSpacing: "1.5px",
+    textTransform: "uppercase"
+  };
+
+  const secondaryExploreStyle = {
+    display: "inline-block",
+    padding: "10px 18px",
+    border: "1px solid rgba(255, 255, 255, 0.9)",
+    backgroundColor: "rgba(0, 0, 0, 0.45)",
+    color: "#ffffff",
+    textDecoration: "none",
+    fontSize: "12px",
+    letterSpacing: "1.5px",
+    textTransform: "uppercase"
+  };
 
   return (
     <div className="home-page">
@@ -57,33 +171,47 @@ function HomePage() {
           }}
           speed={1000}
           className="hero-swiper"
+          style={{ width: "100%", height: "85vh", minHeight: "520px", maxHeight: "780px" }}
         >
 
           {slides.map((slide, index) => (
 
-            <SwiperSlide key={index}>
+            <SwiperSlide key={index} style={{ width: "100%", height: "100%" }}>
 
-              <div className="hero-slide">
+              <div className="hero-slide" style={heroSlideStyle}>
 
                 <img
                   src={slide.image}
                   alt={slide.title}
                   className="hero-slide-image"
+                  style={heroImageStyle}
                 />
 
-                <div className="hero-slide-overlay"></div>
+                <div className="hero-slide-overlay" style={overlayStyle}></div>
 
-                <div className="hero-slide-content">
+                <div className="hero-slide-content" style={contentStyle}>
 
-                  <p>{slide.tag}</p>
+                  <div className="hero-slide-badge" style={badgeStyle}>
+                    {slide.badge}
+                  </div>
 
-                  <h1>{slide.title}</h1>
+                  <p style={{ color: "#e5e7eb", margin: "0 0 4px", fontSize: "12px", letterSpacing: "2px" }}>
+                    {slide.tag}
+                  </p>
 
-                  <span>{slide.description}</span>
+                  <h1 style={titleStyle}>{slide.title}</h1>
 
-                  <Link to="/shop" className="hero-slide-btn">
-                    EXPLORE COLLECTION →
-                  </Link>
+                  <span style={descStyle}>{slide.description}</span>
+
+                  <div className="hero-slide-actions" style={actionGroupStyle}>
+                    <Link to={slide.ctaLink} className="hero-slide-btn" style={primaryCtaStyle}>
+                      {slide.ctaText}
+                    </Link>
+
+                    <Link to={slide.exploreLink} className="hero-explore-btn" style={secondaryExploreStyle}>
+                      {slide.exploreText}
+                    </Link>
+                  </div>
 
                 </div>
 
@@ -126,7 +254,7 @@ function HomePage() {
           </Link>
 
           <Link to="/shop?category=Kids" className="category-card">
-            <img src="/images/kids-collection.png" alt="Kids" />
+            <img src="/images/kid-collection.png" alt="Kids" />
             <div>
               <h3>KIDS</h3>
               <span>EXPLORE COLLECTION →</span>
