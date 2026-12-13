@@ -1,90 +1,56 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { calcTotals } from "../data/store";
 
 const CartContext = createContext(null);
+const MAX_QTY = 10;
+const keyOf = (id, size, color) => `${id}|${size}|${color}`;
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(() => {
-    const saved = localStorage.getItem("wearhub_cart");
-    return saved ? JSON.parse(saved) : [];
+    try {
+      return JSON.parse(localStorage.getItem("wearhub_cart")) || [];
+    } catch {
+      return [];
+    }
   });
 
   useEffect(() => {
     localStorage.setItem("wearhub_cart", JSON.stringify(items));
   }, [items]);
 
-  const addToCart = (product, variant, quantity = 1) => {
-    if (!variant || variant.stock <= 0) return;
-
-    const unitPrice = Number(product.discount_price ?? product.price);
-
+  const addToCart = (product, size, color, quantity = 1) => {
+    const key = keyOf(product.id, size, color);
     setItems((prev) => {
-      const idx = prev.findIndex(
-        (item) => item.product_id === product.id && item.variant_id === variant.id
-      );
-
-      if (idx > -1) {
-        const next = [...prev];
-        next[idx] = {
-          ...next[idx],
-          quantity: Math.min(variant.stock, next[idx].quantity + quantity),
-        };
-        return next;
+      const found = prev.find((i) => i.key === key);
+      if (found) {
+        return prev.map((i) =>
+          i.key === key ? { ...i, quantity: Math.min(MAX_QTY, i.quantity + quantity) } : i
+        );
       }
-
       return [
         ...prev,
-        {
-          product_id: product.id,
-          variant_id: variant.id,
-          title: product.title,
-          image_url: product.image_url || "",
-          size: variant.size,
-          color: variant.color,
-          max_stock: Number(variant.stock),
-          unit_price: unitPrice,
-          quantity: Math.min(Number(variant.stock), quantity),
-        },
+        { key, id: product.id, name: product.name, image: product.image, size, color, price: product.price, quantity },
       ];
     });
   };
 
-  const updateQuantity = (productId, variantId, quantity) => {
-    if (quantity <= 0) {
-      removeFromCart(productId, variantId);
-      return;
-    }
+  const updateQuantity = (key, quantity) =>
     setItems((prev) =>
-      prev.map((item) =>
-        item.product_id === productId && item.variant_id === variantId
-          ? { ...item, quantity: Math.min(item.max_stock, quantity) }
-          : item
-      )
+      quantity <= 0
+        ? prev.filter((i) => i.key !== key)
+        : prev.map((i) => (i.key === key ? { ...i, quantity: Math.min(MAX_QTY, quantity) } : i))
     );
-  };
 
-  const removeFromCart = (productId, variantId) => {
-    setItems((prev) =>
-      prev.filter(
-        (item) => !(item.product_id === productId && item.variant_id === variantId)
-      )
-    );
-  };
+  const removeFromCart = (key) => setItems((prev) => prev.filter((i) => i.key !== key));
+  const clearCart = () => setItems([]);
 
-  const clearCart = () => {
-    setItems([]);
-    localStorage.removeItem("wearhub_cart");
-  };
-
-  const totals = useMemo(() => {
-    const count = items.reduce((sum, item) => sum + item.quantity, 0);
-    const subtotal = items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
-    return { count, subtotal };
-  }, [items]);
+  const totals = useMemo(
+    () => ({ count: items.reduce((s, i) => s + i.quantity, 0), ...calcTotals(items) }),
+    [items]
+  );
 
   return (
-    <CartContext.Provider
-      value={{ items, addToCart, updateQuantity, removeFromCart, clearCart, totals }}
-    >
+    <CartContext.Provider value={{ items, addToCart, updateQuantity, removeFromCart, clearCart, totals }}>
       {children}
     </CartContext.Provider>
   );

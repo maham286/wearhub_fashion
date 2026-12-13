@@ -11,7 +11,11 @@ function ProductCard({ product }) {
           <img src={product.image} alt={product.name} />
         </Link>
 
-        {product.isNew && (
+        {(product.stock ?? 1) <= 0 && (
+          <span className="new-label" style={{ background: "#b91c1c", color: "#fff" }}>SOLD OUT</span>
+        )}
+
+        {product.isNew && (product.stock ?? 1) > 0 && (
           <span className="new-label">NEW ARRIVAL</span>
         )}
 

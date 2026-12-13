@@ -1,11 +1,9 @@
 
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
-import {
-  products,
-  getProductById
-} from "../../data/catalogData";
+import { getProducts, getProduct } from "../../data/store";
+import { useCart } from "../../context/CartContext";
 
 import ProductCard from "../../components/common/ProductCard";
 
@@ -13,7 +11,11 @@ function ProductDetailsPage() {
 
   const { id } = useParams();
 
-  const product = getProductById(id);
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const product = getProduct(id);
+  const products = getProducts({ onlyActive: true });
+  const [notice, setNotice] = useState("");
 
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
@@ -35,19 +37,27 @@ function ProductDetailsPage() {
       (item.category === product.category || item.isNew)
   ).slice(0, 4);
 
-  const handleAddToBag = () => {
+  const soldOut = (product.stock ?? 1) <= 0;
+
+  const handleAddToBag = (goToBag = false) => {
 
     if (!selectedSize) {
-      alert("Please select a size first.");
+      setNotice("Please select a size first.");
       return;
     }
 
     if (!selectedColor) {
-      alert("Please select a color first.");
+      setNotice("Please select a color first.");
       return;
     }
 
-    alert(`${product.name} added to your bag!`);
+    addToCart(product, selectedSize, selectedColor, 1);
+
+    if (goToBag) {
+      navigate("/cart");
+    } else {
+      setNotice("added");
+    }
   };
 
   return (
@@ -98,7 +108,7 @@ function ProductDetailsPage() {
                 <button
                   key={size}
                   className={selectedSize === size ? "option-active" : ""}
-                  onClick={() => setSelectedSize(size)}
+                  onClick={() => { setSelectedSize(size); setNotice(""); }}
                 >
                   {size}
                 </button>
@@ -116,7 +126,7 @@ function ProductDetailsPage() {
                 <button
                   key={color}
                   className={selectedColor === color ? "option-active" : ""}
-                  onClick={() => setSelectedColor(color)}
+                  onClick={() => { setSelectedColor(color); setNotice(""); }}
                 >
                   {color}
                 </button>
@@ -149,12 +159,34 @@ function ProductDetailsPage() {
           </div>
 
 
-          <button
-            className="add-cart-btn"
-            onClick={handleAddToBag}
-          >
-            ADD TO BAG — Rs. {product.price.toLocaleString("en-PK")}
-          </button>
+          {notice === "added" ? (
+            <p className="pg-notice pg-notice-ok">
+              ✓ Added to your bag. <Link to="/cart">View bag</Link>
+            </p>
+          ) : (
+            notice && <p className="pg-notice pg-notice-err">{notice}</p>
+          )}
+
+          {soldOut ? (
+            <button className="add-cart-btn" disabled style={{ opacity: 0.5 }}>
+              SOLD OUT
+            </button>
+          ) : (
+            <>
+              <button
+                className="add-cart-btn"
+                onClick={() => handleAddToBag(false)}
+              >
+                ADD TO BAG — Rs. {product.price.toLocaleString("en-PK")}
+              </button>
+              <button
+                className="pg-buy-now"
+                onClick={() => handleAddToBag(true)}
+              >
+                BUY NOW
+              </button>
+            </>
+          )}
 
           <div className="product-extra-info">
             <p>✧ Premium Quality</p>

@@ -1,86 +1,45 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import api from "../api/axios";
+import { createContext, useContext, useState } from "react";
+import {
+  clearSession, getSessionUser, loginUser, registerUser, updateUser, changePassword,
+} from "../data/store";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("wearhub_user");
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [loading, setLoading] = useState(false);
-
-  const saveSession = (userData, token) => {
-    setUser(userData);
-    localStorage.setItem("wearhub_user", JSON.stringify(userData));
-    if (token) {
-      localStorage.setItem("wearhub_token", token);
-    }
-  };
+  const [user, setUser] = useState(() => getSessionUser());
 
   const login = async (email, password) => {
-    setLoading(true);
-    try {
-      const { data } = await api.post("/auth/login", { email, password });
-      saveSession(data.user, data.token);
-      return { ok: true, user: data.user };
-    } catch (err) {
-      return {
-        ok: false,
-        message: err.response?.data?.message || "Login failed",
-      };
-    } finally {
-      setLoading(false);
-    }
+    const res = loginUser(email, password);
+    if (res.ok) setUser(res.user);
+    return res;
   };
 
   const register = async (payload) => {
-    setLoading(true);
-    try {
-      const { data } = await api.post("/auth/register", payload);
-      saveSession(data.user, data.token);
-      return { ok: true, user: data.user };
-    } catch (err) {
-      return {
-        ok: false,
-        message: err.response?.data?.message || "Registration failed",
-      };
-    } finally {
-      setLoading(false);
-    }
+    const res = registerUser(payload);
+    if (res.ok) setUser(res.user);
+    return res;
   };
 
   const logout = () => {
+    clearSession();
     setUser(null);
-    localStorage.removeItem("wearhub_user");
-    localStorage.removeItem("wearhub_token");
   };
 
-  useEffect(() => {
-    const token = localStorage.getItem("wearhub_token");
-    if (!token || user) return;
+  const updateProfile = (patch) => {
+    const next = updateUser(user.id, patch);
+    setUser(next);
+    return next;
+  };
 
-    api
-      .get("/auth/me")
-      .then(({ data }) => {
-        if (data?.user) {
-          setUser(data.user);
-          localStorage.setItem("wearhub_user", JSON.stringify(data.user));
-        }
-      })
-      .catch(() => logout());
-  }, []);
+  const updatePassword = (current, next) => changePassword(user.id, current, next);
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        loading,
         isAuthenticated: Boolean(user),
         isAdmin: user?.role === "admin",
-        login,
-        register,
-        logout,
+        login, register, logout, updateProfile, updatePassword,
       }}
     >
       {children}

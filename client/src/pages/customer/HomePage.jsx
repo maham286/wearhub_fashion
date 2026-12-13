@@ -1,21 +1,27 @@
+import "./HomePage.css";
 import { Link } from "react-router-dom";
-import { products } from "../../data/catalogData";
+import { getProducts } from "../../data/store";
 import ProductCard from "../../components/common/ProductCard";
 
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination, EffectFade } from "swiper/modules";
+import { Autoplay, Pagination } from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/pagination";
-import "swiper/css/effect-fade";
 
 function HomePage() {
+
+  const products = getProducts({ onlyActive: true });
+
+  // HERO SLIDER DATA
+
   const slides = [
     {
       badge: "FLAT 50% OFF • LIMITED DROP",
       tag: "WEARHUB SIGNATURE EDIT • DROP 01",
       title: "BOLD BY DESIGN.",
-      description: "Statement cuts, rich textures, and effortless daily essentials crafted to turn heads.",
+      description:
+        "Statement cuts, rich textures, and effortless daily essentials crafted to turn heads.",
       image: "/images/hero-image-1.png",
       ctaText: "SHOP NEW DROP →",
       ctaLink: "/shop?tag=new",
@@ -26,7 +32,8 @@ function HomePage() {
       badge: "NEW SEASON ARRIVALS",
       tag: "WOMEN COLLECTION",
       title: "EFFORTLESS GRACE.",
-      description: "Fluid silhouettes, delicate details, and modern fits made from day to evening.",
+      description:
+        "Fluid silhouettes, delicate details, and modern fits made from day to evening.",
       image: "/images/hero-image-2.png",
       ctaText: "SHOP WOMEN →",
       ctaLink: "/shop?category=Women",
@@ -37,7 +44,8 @@ function HomePage() {
       badge: "TRENDING ESSENTIALS",
       tag: "MEN COLLECTION",
       title: "SHARP & UNAPOLOGETIC.",
-      description: "Clean tailoring, textured fabrics, and everyday street staples built for confidence.",
+      description:
+        "Clean tailoring, textured fabrics, and everyday street staples built for confidence.",
       image: "/images/hero-image-3.png",
       ctaText: "SHOP MEN →",
       ctaLink: "/shop?category=Men",
@@ -48,7 +56,8 @@ function HomePage() {
       badge: "PLAYFUL & COZY",
       tag: "KIDS COLLECTION",
       title: "BIG VIBES, LITTLE ICONS.",
-      description: "Soft breathable fabrics and vibrant styles made for non-stop play and comfort.",
+      description:
+        "Soft breathable fabrics and vibrant styles made for non-stop play and comfort.",
       image: "/images/hero-image-4.png",
       ctaText: "SHOP KIDS →",
       ctaLink: "/shop?category=Kids",
@@ -57,98 +66,35 @@ function HomePage() {
     }
   ];
 
-  const heroSlideStyle = {
-    width: "100%",
-    height: "85vh",
-    minHeight: "520px",
-    maxHeight: "780px",
-    position: "relative",
-    overflow: "hidden"
-  };
+  // CATEGORY DATA
 
-  const heroImageStyle = {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    objectPosition: "center",
-    display: "block"
-  };
+  const categories = [
+    {
+      name: "Women",
+      image: "/images/women-collection.png"
+    },
+    {
+      name: "Men",
+      image: "/images/men-collection.png"
+    },
+    {
+      name: "Kids",
+      image: "/images/kid-collection.png"
+    },
+    
+  ];
 
-  const overlayStyle = {
-    position: "absolute",
-    inset: 0,
-    background: "linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.25))",
-    zIndex: 2,
-    pointerEvents: "none"
-  };
+  // IMAGE ERROR HANDLER
 
-  const contentStyle = {
-    position: "absolute",
-    left: "6%",
-    bottom: "12%",
-    maxWidth: "620px",
-    color: "#ffffff",
-    zIndex: 5
-  };
+  const handleImageError = (event) => {
+    const img = event.currentTarget;
 
-  const badgeStyle = {
-    display: "inline-block",
-    padding: "5px 12px",
-    marginBottom: "10px",
-    backgroundColor: "#ffffff",
-    color: "#111111",
-    fontSize: "11px",
-    fontWeight: "700",
-    letterSpacing: "1.8px",
-    textTransform: "uppercase"
-  };
-
-  const titleStyle = {
-    color: "#ffffff",
-    margin: "6px 0 10px",
-    fontSize: "clamp(2rem, 4.5vw, 3.6rem)",
-    lineHeight: 1.08,
-    fontWeight: "700"
-  };
-
-  const descStyle = {
-    display: "block",
-    color: "#f3f4f6",
-    fontSize: "15px",
-    lineHeight: 1.5,
-    maxWidth: "500px"
-  };
-
-  const actionGroupStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "12px",
-    flexWrap: "wrap",
-    marginTop: "16px"
-  };
-
-  const primaryCtaStyle = {
-    display: "inline-block",
-    padding: "11px 20px",
-    backgroundColor: "#ffffff",
-    color: "#111111",
-    textDecoration: "none",
-    fontSize: "12px",
-    fontWeight: "700",
-    letterSpacing: "1.5px",
-    textTransform: "uppercase"
-  };
-
-  const secondaryExploreStyle = {
-    display: "inline-block",
-    padding: "10px 18px",
-    border: "1px solid rgba(255, 255, 255, 0.9)",
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
-    color: "#ffffff",
-    textDecoration: "none",
-    fontSize: "12px",
-    letterSpacing: "1.5px",
-    textTransform: "uppercase"
+    if (!img.dataset.retried && img.src.endsWith(".png")) {
+      img.dataset.retried = "true";
+      img.src = img.src.replace(/\.png$/, ".jpg");
+    } else {
+      img.style.visibility = "hidden";
+    }
   };
 
   return (
@@ -159,8 +105,10 @@ function HomePage() {
       <section className="hero-carousel">
 
         <Swiper
-          modules={[Autoplay, Pagination, EffectFade]}
-          effect="fade"
+          modules={[Autoplay, Pagination]}
+          effect="slide"
+          slidesPerView={1}
+          spaceBetween={0}
           loop={true}
           autoplay={{
             delay: 4500,
@@ -169,48 +117,57 @@ function HomePage() {
           pagination={{
             clickable: true
           }}
-          speed={1000}
+          speed={600}
           className="hero-swiper"
-          style={{ width: "100%", height: "85vh", minHeight: "520px", maxHeight: "780px" }}
         >
 
           {slides.map((slide, index) => (
 
-            <SwiperSlide key={index} style={{ width: "100%", height: "100%" }}>
+            <SwiperSlide key={index}>
 
-              <div className="hero-slide" style={heroSlideStyle}>
+              <div className="hero-slide">
 
                 <img
                   src={slide.image}
                   alt={slide.title}
                   className="hero-slide-image"
-                  style={heroImageStyle}
+                  onError={handleImageError}
                 />
 
-                <div className="hero-slide-overlay" style={overlayStyle}></div>
+                <div className="hero-slide-overlay" />
 
-                <div className="hero-slide-content" style={contentStyle}>
+                <div className="hero-slide-content">
 
-                  <div className="hero-slide-badge" style={badgeStyle}>
+                  <div className="hero-slide-badge">
                     {slide.badge}
                   </div>
 
-                  <p style={{ color: "#e5e7eb", margin: "0 0 4px", fontSize: "12px", letterSpacing: "2px" }}>
+                  <p className="hero-slide-tag">
                     {slide.tag}
                   </p>
 
-                  <h1 style={titleStyle}>{slide.title}</h1>
+                  <h1>{slide.title}</h1>
 
-                  <span style={descStyle}>{slide.description}</span>
+                  <span className="hero-slide-description">
+                    {slide.description}
+                  </span>
 
-                  <div className="hero-slide-actions" style={actionGroupStyle}>
-                    <Link to={slide.ctaLink} className="hero-slide-btn" style={primaryCtaStyle}>
+                  <div className="hero-slide-actions">
+
+                    <Link
+                      to={slide.ctaLink}
+                      className="hero-slide-btn"
+                    >
                       {slide.ctaText}
                     </Link>
 
-                    <Link to={slide.exploreLink} className="hero-explore-btn" style={secondaryExploreStyle}>
+                    <Link
+                      to={slide.exploreLink}
+                      className="hero-explore-btn"
+                    >
                       {slide.exploreText}
                     </Link>
+
                   </div>
 
                 </div>
@@ -226,40 +183,53 @@ function HomePage() {
       </section>
 
 
-      {/* CATEGORY SECTION */}
+      {/* SHOP BY CATEGORY */}
 
       <section className="section category-section">
 
         <div className="section-heading">
+
           <p>EXPLORE OUR WORLD</p>
+
           <h2>SHOP BY CATEGORY</h2>
+
+          <span>
+            Discover fashion for every occasion.
+          </span>
+
         </div>
 
         <div className="category-grid">
 
-          <Link to="/shop?category=Women" className="category-card">
-            <img src="/images/women-collection.png" alt="Women" />
-            <div>
-              <h3>WOMEN</h3>
-              <span>EXPLORE COLLECTION →</span>
-            </div>
-          </Link>
+          {categories.map((category) => (
 
-          <Link to="/shop?category=Men" className="category-card">
-            <img src="/images/men-collection.png" alt="Men" />
-            <div>
-              <h3>MEN</h3>
-              <span>EXPLORE COLLECTION →</span>
-            </div>
-          </Link>
+            <Link
+              key={category.name}
+              to={`/shop?category=${category.name}`}
+              className="category-card"
+            >
 
-          <Link to="/shop?category=Kids" className="category-card">
-            <img src="/images/kid-collection.png" alt="Kids" />
-            <div>
-              <h3>KIDS</h3>
-              <span>EXPLORE COLLECTION →</span>
-            </div>
-          </Link>
+              <img
+                src={category.image}
+                alt={category.name}
+                onError={handleImageError}
+              />
+
+              <div>
+
+                <h3>
+                  {category.name.toUpperCase()}
+                </h3>
+
+                <span>
+                  EXPLORE COLLECTION →
+                </span>
+
+              </div>
+
+            </Link>
+
+          ))}
 
         </div>
 
@@ -271,23 +241,41 @@ function HomePage() {
       <section className="section arrivals-section">
 
         <div className="section-heading">
+
           <p>JUST LANDED</p>
+
           <h2>NEW ARRIVALS</h2>
-          <span>Explore the latest additions to our collection.</span>
+
+          <span>
+            Explore the latest additions to our collection.
+          </span>
+
         </div>
 
         <div className="product-grid">
 
-          {products.filter(p => p.isNew).map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+          {products
+            .filter((product) => product.isNew)
+            .map((product) => (
+
+              <ProductCard
+                key={product.id}
+                product={product}
+              />
+
+            ))}
 
         </div>
 
         <div className="center-button">
-          <Link to="/shop" className="outline-btn">
+
+          <Link
+            to="/shop"
+            className="outline-btn"
+          >
             VIEW ALL PRODUCTS
           </Link>
+
         </div>
 
       </section>
@@ -298,25 +286,62 @@ function HomePage() {
       <section className="promo-section">
 
         <div className="promo-image">
+
           <img
-            src="/images/women-collection.jpg"
+            src="/images/women-collection.png"
             alt="WearHub seasonal fashion"
+            onError={handleImageError}
           />
+
         </div>
 
         <div className="promo-content">
 
           <p>TIMELESS STYLE. MODERN YOU.</p>
 
-          <h2>YOUR STYLE,<br />YOUR STORY.</h2>
+          <h2>
+            YOUR STYLE,
+            <br />
+            YOUR STORY.
+          </h2>
 
           <span>
             Discover carefully selected designs
             for every moment.
           </span>
 
-          <Link to="/shop" className="primary-btn">
+          <Link
+            to="/shop"
+            className="primary-btn"
+          >
             SHOP NOW →
+          </Link>
+
+        </div>
+
+      </section>
+
+
+      {/* SHOPPING BAG SECTION */}
+
+      <section className="home-cart-section">
+
+        <div>
+
+          <p>YOUR FAVORITE STYLES</p>
+
+          <h2>YOUR SHOPPING BAG</h2>
+
+          <span>
+            Review your selected products and complete
+            your shopping experience.
+          </span>
+
+          <Link
+            to="/cart"
+            className="home-cart-btn"
+          >
+            VIEW SHOPPING BAG →
           </Link>
 
         </div>
@@ -329,21 +354,39 @@ function HomePage() {
       <section className="features-section">
 
         <div>
+
           <span>✧</span>
+
           <h4>QUALITY FIRST</h4>
-          <p>Thoughtfully selected fashion and quality.</p>
+
+          <p>
+            Thoughtfully selected fashion and quality.
+          </p>
+
         </div>
 
         <div>
+
           <span>♡</span>
+
           <h4>TIMELESS DESIGNS</h4>
-          <p>Styles that stay beautiful beyond trends.</p>
+
+          <p>
+            Styles that stay beautiful beyond trends.
+          </p>
+
         </div>
 
         <div>
+
           <span>✦</span>
+
           <h4>MADE FOR YOU</h4>
-          <p>Fashion for every personality and occasion.</p>
+
+          <p>
+            Fashion for every personality and occasion.
+          </p>
+
         </div>
 
       </section>

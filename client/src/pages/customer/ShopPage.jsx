@@ -2,12 +2,14 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { products } from "../../data/catalogData";
+import { getProducts } from "../../data/store";
 import ProductCard from "../../components/common/ProductCard";
 
 function ShopPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const products = useMemo(() => getProducts({ onlyActive: true }), []);
 
   const selectedCategory = searchParams.get("category") || "All";
   const selectedType = searchParams.get("type") || "All";
@@ -25,7 +27,7 @@ function ShopPage() {
 
       return categoryMatch && typeMatch;
     });
-  }, [selectedCategory, selectedType]);
+  }, [products, selectedCategory, selectedType]);
 
   return (
     <div className="shop-page">

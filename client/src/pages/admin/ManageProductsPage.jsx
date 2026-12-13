@@ -1,213 +1,141 @@
-import { useEffect, useState } from "react";
-import api from "../../api/axios";
+import { useMemo, useState } from "react";
+import { deleteProduct, getProducts, money, saveProduct } from "../../data/store";
+
+const EMPTY = {
+  name: "", category: "Women", type: "Ready to Wear", price: "", oldPrice: "",
+  description: "", sizes: "S, M, L, XL", colors: "", stock: 20, status: "active", isNew: false, image: "",
+};
+const list = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 export default function ManageProductsPage() {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [title, setTitle] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [price, setPrice] = useState("");
-  const [discountPrice, setDiscountPrice] = useState("");
-  const [description, setDescription] = useState("");
-  const [variants, setVariants] = useState([
-    { size: "S", color: "Black", stock: 5 },
-    { size: "M", color: "Black", stock: 8 },
-    { size: "L", color: "Black", stock: 5 },
-  ]);
-  const [message, setMessage] = useState("");
+  const [products, setProducts] = useState(() => getProducts());
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState("All");
+  const [form, setForm] = useState(null);
+  const [error, setError] = useState("");
 
-  const loadData = async () => {
-    try {
-      const [prodRes, catRes] = await Promise.all([
-        api.get("/products"),
-        api.get("/categories"),
-      ]);
-      setProducts(prodRes.data?.products || []);
-      const cats = catRes.data?.categories || [];
-      setCategories(cats);
-      if (cats.length > 0 && !categoryId) {
-        setCategoryId(cats[0].id);
-      }
-    } catch {
-      setProducts([]);
-    }
+  const shown = useMemo(
+    () => products.filter((p) => (cat === "All" || p.category === cat) && p.name.toLowerCase().includes(q.toLowerCase())),
+    [products, q, cat]
+  );
+  const refresh = () => setProducts(getProducts());
+
+  const edit = (p) =>
+    setForm({ ...p, sizes: p.sizes.join(", "), colors: p.colors.join(", "), oldPrice: p.oldPrice || "" });
+
+  const onImage = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (f.size > 500000) return setError("Image must be under 500 KB (demo storage).");
+    const r = new FileReader();
+    r.onload = () => { setForm((s) => ({ ...s, image: r.result })); setError(""); };
+    r.readAsDataURL(f);
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const handleVariantChange = (index, field, value) => {
-    setVariants((prev) =>
-      prev.map((v, i) =>
-        i === index
-          ? { ...v, [field]: field === "stock" ? Math.max(0, Number(value)) : value }
-          : v
-      )
-    );
-  };
-
-  const addVariantRow = () => {
-    setVariants((prev) => [...prev, { size: "XL", color: "Black", stock: 3 }]);
-  };
-
-  const handleCreateProduct = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    setMessage("");
-
+    setError("");
+    const price = Number(form.price);
+    if (!form.name.trim()) return setError("Product name is required.");
+    if (!price || price <= 0) return setError("Enter a valid price.");
+    if (list(form.sizes).length === 0 || list(form.colors).length === 0) return setError("Add at least one size and one color.");
     try {
-      await api.post("/products", {
-        title,
-        category_id: Number(categoryId),
-        price: Number(price),
-        discount_price: discountPrice ? Number(discountPrice) : null,
-        description,
-        variants,
+      saveProduct({
+        ...form,
+        name: form.name.trim(),
+        price,
+        oldPrice: Number(form.oldPrice) || 0,
+        stock: Math.max(0, Number(form.stock) || 0),
+        sizes: list(form.sizes),
+        colors: list(form.colors),
       });
-
-      setTitle("");
-      setPrice("");
-      setDiscountPrice("");
-      setDescription("");
-      setMessage("Product created.");
-      loadData();
+      setForm(null);
+      refresh();
     } catch (err) {
-      setMessage(err.response?.data?.message || "Failed to create product.");
+      setError(err.message);
     }
   };
 
-  const handleDelete = async (id) => {
-    try {
-      await api.delete(`/products/${id}`);
-      loadData();
-    } catch {
-      setMessage("Failed to delete product.");
-    }
+  const remove = (p) => {
+    if (!window.confirm(`Delete "${p.name}"?`)) return;
+    deleteProduct(p.id);
+    refresh();
   };
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 
   return (
     <div>
-      <h2>Manage Products & Variants</h2>
-
-      <form
-        onSubmit={handleCreateProduct}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-          maxWidth: "560px",
-          border: "1px solid #e5e7eb",
-          padding: "16px",
-          borderRadius: "8px",
-          marginBottom: "24px",
-        }}
-      >
-        <h4 style={{ margin: 0 }}>Add New Clothing Item</h4>
-
-        <input
-          type="text"
-          placeholder="Product Title (e.g. Linen Shirt)"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
-
-        <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-          <option value="">Select Category</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
-        <div style={{ display: "flex", gap: "10px" }}>
-          <input
-            type="number"
-            placeholder="Price (Rs.)"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            required
-          />
-          <input
-            type="number"
-            placeholder="Discount Price (optional)"
-            value={discountPrice}
-            onChange={(e) => setDiscountPrice(e.target.value)}
-          />
-        </div>
-
-        <textarea
-          placeholder="Description"
-          rows={2}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-
-        <strong>Size, Color & Stock Variants</strong>
-        {variants.map((v, idx) => (
-          <div key={idx} style={{ display: "flex", gap: "8px" }}>
-            <input
-              type="text"
-              placeholder="Size (S/M/L/XL)"
-              value={v.size}
-              onChange={(e) => handleVariantChange(idx, "size", e.target.value)}
-              style={{ width: "90px" }}
-              required
-            />
-            <input
-              type="text"
-              placeholder="Color"
-              value={v.color}
-              onChange={(e) => handleVariantChange(idx, "color", e.target.value)}
-              style={{ flex: 1 }}
-              required
-            />
-            <input
-              type="number"
-              min={0}
-              placeholder="Stock"
-              value={v.stock}
-              onChange={(e) => handleVariantChange(idx, "stock", e.target.value)}
-              style={{ width: "90px" }}
-              required
-            />
-          </div>
-        ))}
-
-        <div style={{ display: "flex", gap: "10px" }}>
-          <button type="button" onClick={addVariantRow}>
-            + Add Variant
-          </button>
-          <button type="submit">Save Product</button>
-        </div>
-
-        {message && <p style={{ margin: 0 }}>{message}</p>}
-      </form>
-
-      <h3>Existing Products ({products.length})</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        {products.map((p) => (
-          <div
-            key={p.id}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              border: "1px solid #e5e7eb",
-              padding: "12px",
-              borderRadius: "8px",
-            }}
-          >
-            <div>
-              <strong>{p.title}</strong> — Rs. {p.discount_price ?? p.price}
-            </div>
-            <button type="button" onClick={() => handleDelete(p.id)}>
-              Delete
-            </button>
-          </div>
-        ))}
+      <div className="ad-title ad-between">
+        <div><h1>Products</h1><p className="ad-muted">{products.length} items in catalog</p></div>
+        <button className="ad-btn ad-btn-primary" onClick={() => { setError(""); setForm(EMPTY); }}>+ Add product</button>
       </div>
+
+      <div className="ad-filters">
+        <input placeholder="Search products..." value={q} onChange={(e) => setQ(e.target.value)} />
+        <select value={cat} onChange={(e) => setCat(e.target.value)}>
+          {["All", "Women", "Men", "Kids"].map((c) => <option key={c}>{c}</option>)}
+        </select>
+      </div>
+
+      <div className="ad-card ad-scroll">
+        <table className="ad-table">
+          <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {shown.map((p) => (
+              <tr key={p.id}>
+                <td>
+                  <div className="ad-prod">
+                    <div className="ad-img">{p.image ? <img src={p.image} alt="" /> : "◇"}</div>
+                    <div><b>{p.name}</b><small>{p.type}</small></div>
+                  </div>
+                </td>
+                <td>{p.category}</td>
+                <td>{money(p.price)}{p.oldPrice > 0 && <small><del>{money(p.oldPrice)}</del></small>}</td>
+                <td><span className={`ad-badge ${p.stock === 0 ? "st-cancelled" : p.stock <= 5 ? "st-pending" : "st-delivered"}`}>{p.stock}</span></td>
+                <td><span className={`ad-badge ${p.status === "draft" ? "st-cancelled" : "st-delivered"}`}>{p.status === "draft" ? "hidden" : "live"}</span></td>
+                <td className="r">
+                  <button className="ad-link" onClick={() => edit(p)}>Edit</button>
+                  <button className="ad-link ad-danger" onClick={() => remove(p)}>Delete</button>
+                </td>
+              </tr>
+            ))}
+            {shown.length === 0 && <tr><td colSpan={6} className="ad-empty">No products found.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {form && (
+        <div className="ad-modal" onMouseDown={(e) => e.target === e.currentTarget && setForm(null)}>
+          <form className="ad-dialog" onSubmit={submit}>
+            <div className="ad-card-head"><h3>{form.id ? "Edit product" : "Add product"}</h3><button type="button" className="ad-x" onClick={() => setForm(null)}>✕</button></div>
+            {error && <div className="ad-alert">{error}</div>}
+
+            <label>NAME<input value={form.name} onChange={set("name")} /></label>
+            <div className="ad-grid3">
+              <label>CATEGORY<select value={form.category} onChange={set("category")}>{["Women", "Men", "Kids"].map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>TYPE<select value={form.type} onChange={set("type")}>{["Ready to Wear", "Unstitched"].map((c) => <option key={c}>{c}</option>)}</select></label>
+              <label>STOCK<input type="number" min={0} value={form.stock} onChange={set("stock")} /></label>
+            </div>
+            <div className="ad-grid3">
+              <label>PRICE (RS.)<input type="number" min={0} value={form.price} onChange={set("price")} /></label>
+              <label>OLD PRICE (OPTIONAL)<input type="number" min={0} value={form.oldPrice} onChange={set("oldPrice")} /></label>
+              <label>VISIBILITY<select value={form.status} onChange={set("status")}><option value="active">Live</option><option value="draft">Hidden</option></select></label>
+            </div>
+            <label>SIZES (comma separated)<input value={form.sizes} onChange={set("sizes")} placeholder="S, M, L, XL" /></label>
+            <label>COLORS (comma separated)<input value={form.colors} onChange={set("colors")} placeholder="Black, White" /></label>
+            <label>DESCRIPTION<textarea rows={3} value={form.description} onChange={set("description")} /></label>
+            <label>IMAGE<input type="file" accept="image/*" onChange={onImage} /></label>
+            {form.image && <div className="ad-img ad-img-lg"><img src={form.image} alt="" /></div>}
+            <label className="ad-check"><input type="checkbox" checked={form.isNew} onChange={set("isNew")} /> Show as "New Arrival"</label>
+
+            <div className="ad-actions">
+              <button type="button" className="ad-btn" onClick={() => setForm(null)}>Cancel</button>
+              <button className="ad-btn ad-btn-primary">{form.id ? "Save changes" : "Create product"}</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
