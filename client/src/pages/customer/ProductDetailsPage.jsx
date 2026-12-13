@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api, { SERVER_BASE_URL } from "../../api/axios";
@@ -6,6 +7,15 @@ import {
   products as fallbackProducts,
   getProductById as getFallbackProductById,
 } from "../../data/catalogData";
+=======
+
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+
+import { getProducts, getProduct } from "../../data/store";
+import { useCart } from "../../context/CartContext";
+
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
 import ProductCard from "../../components/common/ProductCard";
 
 const resolveImageUrl = (img) => {
@@ -61,10 +71,18 @@ function ProductDetailsPage() {
   const { id } = useParams();
   const { addToCart } = useCart();
 
+<<<<<<< HEAD
   const [product, setProduct] = useState(null);
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+=======
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const product = getProduct(id);
+  const products = getProducts({ onlyActive: true });
+  const [notice, setNotice] = useState("");
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
 
   const [selectedSize, setSelectedSize] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
@@ -149,17 +167,31 @@ function ProductDetailsPage() {
     );
   }
 
+<<<<<<< HEAD
   const handleAddToBag = () => {
+=======
+  const recommendations = products.filter(
+    item =>
+      item.id !== product.id &&
+      (item.category === product.category || item.isNew)
+  ).slice(0, 4);
+
+  const soldOut = (product.stock ?? 1) <= 0;
+
+  const handleAddToBag = (goToBag = false) => {
+
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
     if (!selectedSize) {
-      alert("Please select a size first.");
+      setNotice("Please select a size first.");
       return;
     }
 
     if (!selectedColor) {
-      alert("Please select a color first.");
+      setNotice("Please select a color first.");
       return;
     }
 
+<<<<<<< HEAD
     const matchedVariant =
       product.variants?.find(
         (v) => v.size === selectedSize && v.color === selectedColor
@@ -173,6 +205,15 @@ function ProductDetailsPage() {
 
     addToCart(product, matchedVariant, 1);
     alert(`${product.name} (${selectedSize}, ${selectedColor}) added to your bag!`);
+=======
+    addToCart(product, selectedSize, selectedColor, 1);
+
+    if (goToBag) {
+      navigate("/cart");
+    } else {
+      setNotice("added");
+    }
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
   };
 
   return (
@@ -218,7 +259,7 @@ function ProductDetailsPage() {
                   key={size}
                   type="button"
                   className={selectedSize === size ? "option-active" : ""}
-                  onClick={() => setSelectedSize(size)}
+                  onClick={() => { setSelectedSize(size); setNotice(""); }}
                 >
                   {size}
                 </button>
@@ -234,7 +275,7 @@ function ProductDetailsPage() {
                   key={color}
                   type="button"
                   className={selectedColor === color ? "option-active" : ""}
-                  onClick={() => setSelectedColor(color)}
+                  onClick={() => { setSelectedColor(color); setNotice(""); }}
                 >
                   {color}
                 </button>
@@ -263,6 +304,7 @@ function ProductDetailsPage() {
             </button>
           </div>
 
+<<<<<<< HEAD
           <button
             type="button"
             className="add-cart-btn"
@@ -270,6 +312,37 @@ function ProductDetailsPage() {
           >
             ADD TO BAG — Rs. {product.price.toLocaleString("en-PK")}
           </button>
+=======
+
+          {notice === "added" ? (
+            <p className="pg-notice pg-notice-ok">
+              ✓ Added to your bag. <Link to="/cart">View bag</Link>
+            </p>
+          ) : (
+            notice && <p className="pg-notice pg-notice-err">{notice}</p>
+          )}
+
+          {soldOut ? (
+            <button className="add-cart-btn" disabled style={{ opacity: 0.5 }}>
+              SOLD OUT
+            </button>
+          ) : (
+            <>
+              <button
+                className="add-cart-btn"
+                onClick={() => handleAddToBag(false)}
+              >
+                ADD TO BAG — Rs. {product.price.toLocaleString("en-PK")}
+              </button>
+              <button
+                className="pg-buy-now"
+                onClick={() => handleAddToBag(true)}
+              >
+                BUY NOW
+              </button>
+            </>
+          )}
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
 
           <div className="product-extra-info">
             <p>✧ Premium Quality</p>

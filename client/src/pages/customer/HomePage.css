@@ -1,0 +1,211 @@
+/* HERO CAROUSEL */
+
+.home-page .hero-carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.home-page .hero-swiper {
+  width: 100%;
+  height: 80vh;
+  min-height: 500px;
+  max-height: 780px;
+  overflow: hidden;
+}
+
+.home-page .hero-swiper .swiper-slide {
+  position: relative;
+  height: 100%;
+  opacity: 1 !important;
+}
+
+.home-page .hero-slide {
+  position: relative !important;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #333;
+}
+
+/* BACKGROUND IMAGE */
+
+.home-page .hero-slide-image {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  z-index: 1;
+}
+
+/* DARK OVERLAY */
+
+.home-page .hero-slide-overlay {
+  position: absolute !important;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.55),
+    rgba(0, 0, 0, 0.12)
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* TEXT ON IMAGE */
+
+.home-page .hero-slide-content {
+  position: absolute !important;
+  left: 6% !important;
+  bottom: 12% !important;
+  top: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 88%;
+  max-width: 650px;
+  color: white !important;
+  text-align: left;
+  z-index: 5;
+}
+
+/* WHITE BADGE */
+
+.home-page .hero-slide-badge {
+  display: inline-block;
+  background: white;
+  color: #111;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+/* COLLECTION NAME */
+
+.home-page .hero-slide-tag {
+  color: white !important;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  margin: 0 0 10px;
+}
+
+/* MAIN HEADING */
+
+.home-page .hero-slide-content h1 {
+  color: white !important;
+  font-family: Arial, sans-serif;
+  font-size: clamp(30px, 4.5vw, 64px);
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 10px 0 18px;
+  text-transform: uppercase;
+}
+
+/* DESCRIPTION */
+
+.home-page .hero-slide-description {
+  display: block;
+  color: white !important;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 500px;
+  margin-bottom: 20px;
+}
+
+/* BUTTONS */
+
+.home-page .hero-slide-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.home-page .hero-slide-btn {
+  display: inline-block;
+  background: white;
+  color: #111 !important;
+  padding: 14px 24px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  border: 1px solid white;
+  transition: 0.3s ease;
+}
+
+.home-page .hero-explore-btn {
+  display: inline-block;
+  background: transparent;
+  color: white !important;
+  padding: 14px 24px;
+  border: 1px solid white;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  transition: 0.3s ease;
+}
+
+.home-page .hero-slide-btn:hover {
+  background: #deded4;
+}
+
+.home-page .hero-explore-btn:hover {
+  background: white;
+  color: black !important;
+}
+
+/* SLIDER DOTS */
+
+.home-page .hero-swiper .swiper-pagination {
+  bottom: 15px;
+  z-index: 10;
+}
+
+.home-page .swiper-pagination-bullet {
+  background: white;
+  opacity: 0.5;
+}
+
+.home-page .swiper-pagination-bullet-active {
+  background: white;
+  opacity: 1;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+  .home-page .hero-swiper {
+    height: 70vh;
+    min-height: 450px;
+  }
+
+  .home-page .hero-slide-content {
+    left: 5% !important;
+    bottom: 10% !important;
+    width: 90%;
+  }
+
+  .home-page .hero-slide-content h1 {
+    font-size: 32px;
+  }
+
+  .home-page .hero-slide-description {
+    font-size: 13px;
+  }
+
+  .home-page .hero-slide-btn,
+  .home-page .hero-explore-btn {
+    padding: 12px 15px;
+    font-size: 10px;
+  }
+}

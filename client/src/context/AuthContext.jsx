@@ -1,5 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import api from "../api/axios";
+import { createContext, useContext, useState } from "react";
+import {
+  clearSession, getSessionUser, loginUser, registerUser, updateUser, changePassword,
+} from "../data/store";
 
 const AuthContext = createContext(null);
 
@@ -9,21 +11,10 @@ const isValidAdminUser = (userData) =>
   userData.email.trim().toLowerCase().endsWith("@admin.com");
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("wearhub_user");
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [loading, setLoading] = useState(false);
-
-  const saveSession = (userData, token) => {
-    setUser(userData);
-    localStorage.setItem("wearhub_user", JSON.stringify(userData));
-    if (token) {
-      localStorage.setItem("wearhub_token", token);
-    }
-  };
+  const [user, setUser] = useState(() => getSessionUser());
 
   const login = async (email, password) => {
+<<<<<<< HEAD
     setLoading(true);
     try {
       const normalizedEmail = (email || "").trim().toLowerCase();
@@ -79,18 +70,31 @@ export function AuthProvider({ children }) {
     } finally {
       setLoading(false);
     }
+=======
+    const res = loginUser(email, password);
+    if (res.ok) setUser(res.user);
+    return res;
+  };
+
+  const register = async (payload) => {
+    const res = registerUser(payload);
+    if (res.ok) setUser(res.user);
+    return res;
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
   };
 
   const logout = () => {
+    clearSession();
     setUser(null);
-    localStorage.removeItem("wearhub_user");
-    localStorage.removeItem("wearhub_token");
   };
 
-  useEffect(() => {
-    const token = localStorage.getItem("wearhub_token");
-    if (!token || user) return;
+  const updateProfile = (patch) => {
+    const next = updateUser(user.id, patch);
+    setUser(next);
+    return next;
+  };
 
+<<<<<<< HEAD
     api
       .get("/auth/me.php")
       .then(({ data }) => {
@@ -101,17 +105,24 @@ export function AuthProvider({ children }) {
       })
       .catch(() => logout());
   }, []);
+=======
+  const updatePassword = (current, next) => changePassword(user.id, current, next);
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        loading,
         isAuthenticated: Boolean(user),
+<<<<<<< HEAD
         isAdmin: isValidAdminUser(user),
         login,
         register,
         logout,
+=======
+        isAdmin: user?.role === "admin",
+        login, register, logout, updateProfile, updatePassword,
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
       }}
     >
       {children}

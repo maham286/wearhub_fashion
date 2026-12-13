@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+<<<<<<< HEAD
 import api, { SERVER_BASE_URL } from "../../api/axios";
 import { products as fallbackProducts } from "../../data/catalogData";
+=======
+
+import { getProducts } from "../../data/store";
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
 import ProductCard from "../../components/common/ProductCard";
 
 const resolveImageUrl = (img) => {
@@ -44,6 +49,8 @@ const normalizeProduct = (raw) => {
 
 function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const products = useMemo(() => getProducts({ onlyActive: true }), []);
 
   const selectedCategory = searchParams.get("category") || "All";
   const selectedType = searchParams.get("type") || "All";
@@ -103,7 +110,11 @@ function ShopPage() {
 
       return categoryMatch && typeMatch && tagMatch && saleMatch;
     });
+<<<<<<< HEAD
   }, [allProducts, selectedCategory, selectedType, tagFilter, saleFilter]);
+=======
+  }, [products, selectedCategory, selectedType]);
+>>>>>>> de304b0a314b2a2ca17ba68a48b90e166df010dd
 
   return (
     <div className="shop-page">
