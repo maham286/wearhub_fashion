@@ -1,0 +1,76 @@
+
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+function Sidebar({ isOpen, onClose }) {
+
+  const [womenOpen, setWomenOpen] = useState(false);
+
+  const closeMenu = () => {
+    onClose();
+    setWomenOpen(false);
+  };
+
+  return (
+    <>
+      {isOpen && (
+        <div className="sidebar-overlay" onClick={closeMenu}></div>
+      )}
+
+      <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
+
+        <div className="sidebar-header">
+          <h3>WEARHUB</h3>
+          <button onClick={closeMenu}>✕</button>
+        </div>
+
+        <p className="sidebar-subtitle">DISCOVER YOUR STYLE</p>
+
+        <nav className="sidebar-links">
+
+          <Link to="/" onClick={closeMenu}>Home</Link>
+
+          {/* WOMEN */}
+          <div className="menu-group">
+            <button className="menu-category" onClick={() => setWomenOpen(!womenOpen)}>
+              Women
+              <span>{womenOpen ? "−" : "+"}</span>
+            </button>
+
+            {womenOpen && (
+              <div className="submenu">
+                <div className="nested-menu">
+                  <Link to="/shop?category=Women&type=Ready%20to%20Wear" onClick={closeMenu}>Ready to Wear</Link>
+                  <Link to="/shop?category=Women&type=Unstitched" onClick={closeMenu}>Unstitched</Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* MEN */}
+          <Link to="/shop?category=Men" onClick={closeMenu}>
+            Men
+          </Link>
+
+          {/* KIDS */}
+          <Link to="/shop?category=Kids" onClick={closeMenu}>
+            Kids
+          </Link>
+
+          <Link to="/shop" onClick={closeMenu}>Shop All</Link>
+          <Link to="/studio" onClick={closeMenu}>WearHub Studio</Link>
+          <Link to="/wishlist" onClick={closeMenu}>Wishlist</Link>
+
+        </nav>
+
+        <div className="sidebar-bottom">
+          <p>Discover your own style.</p>
+          <p>WEARHUB FASHION © 2026</p>
+        </div>
+
+      </aside>
+    </>
+  );
+}
+
+export default Sidebar;
